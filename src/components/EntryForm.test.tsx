@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EntryForm } from './EntryForm';
 
+vi.mock('../lib/photo', () => ({ compressImage: async (blob: Blob) => blob }));
+
 describe('EntryForm', () => {
   it('cannot save until a GBP or USD amount is entered', async () => {
     const user = userEvent.setup();
@@ -98,4 +100,17 @@ describe('EntryForm', () => {
     await user.type(screen.getByLabelText(/GBP/i), '-5');
     expect(screen.getByRole('button', { name: /save & add another/i })).toBeDisabled();
   });
+});
+
+it('attaches a selected receipt to the newly created expense', async () => {
+  const user = userEvent.setup();
+  const onAdd = vi.fn(() => 'new-expense');
+  const onAttachPhoto = vi.fn(async () => {});
+  render(<EntryForm onAdd={onAdd} onDone={vi.fn()} onAttachPhoto={onAttachPhoto} />);
+  await user.type(screen.getByLabelText(/USD/i), '12');
+  const file = new File(['receipt'], 'receipt.jpg', { type: 'image/jpeg' });
+  await user.upload(screen.getByTestId('entry-photo-input'), file);
+  await screen.findByAltText('Attached receipt');
+  await user.click(screen.getByRole('button', { name: /save & add another/i }));
+  expect(onAttachPhoto).toHaveBeenCalledWith('new-expense', file);
 });

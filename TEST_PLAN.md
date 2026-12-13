@@ -175,6 +175,7 @@ Receipt storage tests cover byte round-trip, trip isolation and trip deletion. J
 - Both platform installation instructions and planned/backup explanations render.
 
 ### `EntryForm`
+- A selected receipt is attached to the newly created expense ID; compression dimensions and lightbox behavior have separate tests.
 - Cannot submit with both GBP and USD blank (`canSave` false); can submit with
   either one alone.
 - "Save & add another": after submit, amounts and note clear; date and
