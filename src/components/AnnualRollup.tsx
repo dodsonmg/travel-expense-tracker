@@ -29,7 +29,7 @@ export function AnnualRollup({ trips, expensesByTripId, onSelectTrip }: Props) {
       <div className="card budget-tile budget-tile--total">
         <h2>{year} travel spending</h2>
         <div className="field budget-tile__budget">
-          <span>Actual paid (USD)</span>
+          <span>Actual (USD)</span>
           <span className="budget-tile__budget-value">{usd(total.actual)}</span>
         </div>
         <div className="budget-tile__stats annual-summary">
@@ -53,24 +53,24 @@ export function AnnualRollup({ trips, expensesByTripId, onSelectTrip }: Props) {
           {sortAnnualTrips(byTrip, tripSort).map((trip) => (
             <button className="annual-trip" type="button" key={trip.id} onClick={() => onSelectTrip(trip.id)}>
               <span>{trip.name}{trip.archived && <span className="muted small"> · Archived</span>}</span>
-              <span>{usd(trip.actual)}<small className="muted">Paid · {usd(trip.planned)} planned</small></span>
+              <span>{usd(trip.actual)}<small className="muted">Actual{trip.planned !== 0 && ` · ${usd(trip.planned)} planned`}</small></span>
             </button>
           ))}
         </div>
         <div className="card">
           <h2>By category</h2>
-          <table className="totals annual-table"><thead><tr><th>Category</th><th>Paid</th><th>Planned</th></tr></thead>
+          <table className="totals annual-table"><thead><tr><th>Category</th><th>Actual</th><th>Planned</th></tr></thead>
           <tbody>{categories.map((c) => <tr key={c.label}><td>{c.label}</td><td>{usd(c.actual)}</td><td>{usd(c.planned)}</td></tr>)}</tbody></table>
         </div>
         <div className="card">
           <h2>By month</h2>
-          <p className="muted small">Paid and planned, USD</p>
+          <p className="muted small">Actual and planned, USD</p>
           {months.map((m) => <div className="annual-month" key={m.month}>
             <span>{monthNames[m.month]}</span>
             <div className="annual-bar" aria-hidden="true"><span style={{ width: `${m.actual / maxMonth * 100}%` }} /><span className="annual-bar__planned" style={{ width: `${m.planned / maxMonth * 100}%` }} /></div>
             <span>{usd(m.actual + m.planned)}</span>
           </div>)}
-          <p className="muted small">Solid = paid · lighter = planned</p>
+          <p className="muted small">Solid = actual · lighter = planned</p>
         </div>
       </>}
     </div>
