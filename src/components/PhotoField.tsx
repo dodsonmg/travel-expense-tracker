@@ -38,6 +38,7 @@ export function PhotoField({ preview, onSelect, onRemove, idPrefix }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const alive = useRef(true);
+  const canPasteImage = typeof navigator.clipboard?.read === "function";
 
   useEffect(() => {
     alive.current = true;
@@ -67,6 +68,42 @@ export function PhotoField({ preview, onSelect, onRemove, idPrefix }: Props) {
     }
   }
 
+  async function handlePaste() {
+    setError(null);
+    setBusy(true);
+    try {
+      const items = await navigator.clipboard.read();
+      let image: Blob | null = null;
+      for (const item of items) {
+        const imageType = item.types.find((type) => type.startsWith('image/'));
+        if (imageType) {
+          image = await item.getType(imageType);
+          break;
+        }
+      }
+
+      if (!image) {
+        if (alive.current) {
+          setError('No image found. Copy a screenshot or image, then try again.');
+        }
+        return;
+      }
+
+      const blob = await prepareAttachment(image);
+      if (alive.current) onSelect(blob);
+    } catch (err) {
+      if (alive.current) {
+        setError(
+          err instanceof DOMException && err.name === 'NotAllowedError'
+            ? 'Clipboard access was denied. Allow Paste access and try again.'
+            : 'Could not paste from the clipboard.',
+        );
+      }
+    } finally {
+      if (alive.current) setBusy(false);
+    }
+  }
+
   return (
     <div className="field">
       <span>Receipt photo</span>
@@ -93,8 +130,9 @@ export function PhotoField({ preview, onSelect, onRemove, idPrefix }: Props) {
           disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
-          {preview ? 'Replace photo' : 'Add photo'}
+          {preview ? 'Replace file' : 'Add attachment'}
         </button>
+        {canPasteImage && <button type="button" className="btn btn--small" disabled={busy} onClick={() => void handlePaste()}>Paste screenshot</button>}
         {preview && (
           <button
             type="button"

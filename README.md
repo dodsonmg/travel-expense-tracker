@@ -12,7 +12,7 @@ for test coverage.
 
 - **Fast expense entry** — category dropdown, GBP and USD side by side, date
   defaulting to today but freely editable, optional note.
-- **Receipt photos** — optional device-local photo or PDF (up to 10 MB) per expense, added or edited from Entry/List. Photos are not included in JSON backups.
+- **Receipt photos** — optional device-local photo or PDF (up to 10 MB) per expense, added or edited from Entry/List, including clipboard screenshots where supported. Photos are not included in JSON backups.
 - **Dual currency, no conversion** — GBP (receipt) and USD (once the charge
   lands on the card) are tracked separately and **never summed together**. An
   expense with GBP but no USD yet is flagged **"USD pending."** USD is the
