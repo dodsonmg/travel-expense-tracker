@@ -4,6 +4,8 @@ import type { LastBackupInfo } from '../db';
 import { buildCsv, csvFilename } from '../lib/csv';
 import { buildXlsx, xlsxFilename, XLSX_MIME } from '../lib/xlsx';
 import { downloadBlob, shareBlob } from '../lib/share';
+import { buildReceiptZip } from '../lib/zip';
+import { loadPhoto } from '../db';
 import { BackupPanel } from './BackupPanel';
 
 interface Props {
@@ -111,6 +113,12 @@ export function ExportView({
         Download CSV
       </button>
 
+      {expenses.some((e) => e.photoIds?.some(Boolean)) && <button type="button" className="btn" disabled={busy} onClick={() => withBusy(async () => {
+        const blob = await buildReceiptZip(expenses, budget, tripName, (id) => loadPhoto(activeTripId, id));
+        const name = xlsxFilename(tripName).replace('.xlsx', '-receipts.zip');
+        await shareBlob(blob, name, 'application/zip');
+        setStatus('Receipt bundle exported.');
+      })}>Export spreadsheet &amp; receipts (.zip)</button>}
       {busy && <p className="muted small">Building spreadsheet…</p>}
       {empty && <p className="muted">Nothing to export yet.</p>}
       {status && !busy && <p className="muted small">{status}</p>}

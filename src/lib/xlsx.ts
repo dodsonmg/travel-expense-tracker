@@ -34,6 +34,7 @@ export async function buildXlsx(
   expenses: Expense[],
   budget: Partial<Record<Category, number>> = {},
   tripName = '',
+  receiptNames?: string[][],
 ): Promise<ArrayBuffer> {
   const { default: ExcelJS } = await import('exceljs');
   const report = buildReport(expenses, budget);
@@ -132,8 +133,9 @@ export async function buildXlsx(
     { header: 'Planned', width: 10 },
     { header: 'Note', width: 28 },
   ];
+  if (receiptNames) { exp.getColumn(8).header = 'Receipts'; exp.getColumn(8).width = 40; }
   exp.getRow(1).font = { bold: true };
-  for (const e of report.expenses) {
+  for (const [index, e] of report.expenses.entries()) {
     const row = exp.addRow([
       e.date,
       e.category,
@@ -143,6 +145,7 @@ export async function buildXlsx(
       e.planned ? 'yes' : '',
       e.note,
     ]);
+    if (receiptNames) row.getCell(8).value = (receiptNames[index] ?? []).join(', ');
     row.getCell(3).numFmt = MONEY_FMT;
     row.getCell(4).numFmt = MONEY_FMT;
     if (e.usdPending) {
