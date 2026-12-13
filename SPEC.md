@@ -262,3 +262,7 @@ Same as `dts-expense-tracker`, minus what's not needed:
 Receipt IDs are optional on expenses. Binary attachments are stored separately
 by trip and receipt ID. Trip deletion sweeps these blobs. Existing JSON
 backups omit attachment references. Full ZIP backups include the all-trip JSON snapshot and an attachment manifest plus receipt bytes; restore validates the archive before writing and assigns fresh receipt IDs. The photo capture UI enables two compressed images or original PDFs (up to 10 MB each) per expense on Entry or List. Removal and replacement are supported.
+
+### Annual spending rollup
+
+The default Rollup mode aggregates recorded expense dates by calendar year across every trip including archived ones. USD actual and planned remain separate; pending USD rows are counted but never estimated. Trip budgets are not allocated to calendar years because they have no year or travel dates. The existing Active budgets mode remains unchanged.

@@ -105,6 +105,8 @@ something that only renders post-load).
 
 HelpView is static and should remain consistent with the domain invariants below.
 
+Annual Rollup is read-only, based on expense dates and includes archived trips. Active budgets still excludes archived trips.
+
 ## Domain invariants — get these wrong and the tool is misleading
 
 1. **Currencies are never summed together.** GBP and USD stay separate; there
