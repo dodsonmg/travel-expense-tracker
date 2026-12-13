@@ -256,3 +256,10 @@ Same as `dts-expense-tracker`, minus what's not needed:
     one tile per non-archived trip (Budget/Actual/Planned/Remaining, same
     shape as the Budget tab's Total tile) plus a grand total across all of
     them; tapping a trip's tile switches to it and opens its Budget tab.
+
+### Receipt storage foundation
+
+Receipt IDs are optional on expenses. Binary attachments are stored separately
+by trip and receipt ID. Trip deletion sweeps these blobs. Existing JSON
+backups omit attachment references; attachment-inclusive backup is a separate
+feature. No receipt capture UI is introduced by the storage foundation.

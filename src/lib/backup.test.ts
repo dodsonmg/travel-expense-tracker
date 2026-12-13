@@ -100,3 +100,11 @@ describe('backupFilename', () => {
     expect(backupFilename()).toBe('travel-expense-tracker-backup-2026-08-02.json');
   });
 });
+
+it('omits device-local receipt references on export and restore', () => {
+  const expense = exp({ photoIds: ['p'] });
+  const file = buildBackupFile([trip()], { t1: [expense] }, 't1');
+  expect(file.expenses.t1[0].photoIds).toBeUndefined();
+  expect(expense.photoIds).toEqual(['p']);
+  expect(validateBackupFile({ ...file, expenses: { t1: [expense] } }).expenses.t1[0].photoIds).toBeUndefined();
+});

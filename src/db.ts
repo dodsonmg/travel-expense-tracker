@@ -50,8 +50,54 @@ export async function saveExpenses(
   await store.setItem(tripKey(tripId, 'expenses'), expenses);
 }
 
+const photoPrefix = (tripId: string) => `trip:${tripId}:photo:`;
+const photoKey = (tripId: string, photoId: string) => photoPrefix(tripId) + photoId;
+
+interface StoredPhoto {
+  type: string;
+  bytes: ArrayBuffer;
+}
+
+export async function savePhoto(
+  tripId: string,
+  photoId: string,
+  blob: Blob,
+): Promise<void> {
+  const stored: StoredPhoto = {
+    type: blob.type || 'image/jpeg',
+    bytes: await blob.arrayBuffer(),
+  };
+  await store.setItem(photoKey(tripId, photoId), stored);
+}
+
+export async function loadPhoto(
+  tripId: string,
+  photoId: string,
+): Promise<Blob | null> {
+  const stored = await store.getItem<StoredPhoto>(photoKey(tripId, photoId));
+  if (!stored) return null;
+  return new Blob([stored.bytes], { type: stored.type });
+}
+
+export async function deletePhoto(
+  tripId: string,
+  photoId: string,
+): Promise<void> {
+  await store.removeItem(photoKey(tripId, photoId));
+}
+
+// Sweeps every photo blob belonging to a trip. Needs a key scan because the
+// count varies per trip, unlike the four fixed per-trip keys.
+async function deleteTripPhotos(tripId: string): Promise<void> {
+  const prefix = photoPrefix(tripId);
+  const keys = await store.keys();
+  await Promise.all(
+    keys.filter((k) => k.startsWith(prefix)).map((k) => store.removeItem(k)),
+  );
+}
+
 export async function deleteTripStorage(tripId: string): Promise<void> {
-  await store.removeItem(tripKey(tripId, 'expenses'));
+  await Promise.all([store.removeItem(tripKey(tripId, 'expenses')), deleteTripPhotos(tripId)]);
 }
 
 export async function loadTrips(): Promise<Trip[] | null> {

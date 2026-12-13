@@ -113,6 +113,8 @@ typecheck, test, build) on every push/PR.
   actual-only category totals, and a `budget`/`budgetTotal` section computed
   via `budget.ts`.
 
+Receipt storage tests cover byte round-trip, trip isolation and trip deletion. JSON backups omit receipt references.
+
 ## 2. Persistence (`db.ts`, `useTripData.ts`)
 
 - `loadExpenses(tripId)` on an empty store returns `[]`; after
