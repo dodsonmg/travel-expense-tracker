@@ -324,7 +324,7 @@ a built app):
   offline, after first load.
 - Kill network, reload: app still loads and existing data is intact.
 - Deploy a change, revisit an already-open tab: "Update available" toast
-  appears; Reload applies it.
+  appears; confirm no automatic reload, dismiss it, reload from Help and verify the build ID changes without losing trip data. Check manual check, timestamp, offline state and reconnection.
 - First install: "Ready to work offline" toast appears once.
 - Entry → List → Totals → Budget → Export flow end-to-end in a real mobile
   viewport: set a category budget, add a few expenses across categories
@@ -347,16 +347,16 @@ a built app):
   trip #1 without data loss.
 - Rollup accuracy: create 2+ trips with distinct budgets/expenses (a mix of
   actual and planned); for each trip, record its Budget tab Total tile, then
-  confirm the Rollup tab's tile for that trip matches exactly, and the
+  confirm Active budgets mode's tile for that trip matches exactly, and the
   grand-total tile equals their sum. Add an expense via Entry on the active
   trip and switch straight to Rollup (no trip create/delete in between) —
   confirm it's reflected immediately.
 - Archive/unarchive round-trip: archive a trip — confirm it disappears from
-  `TripSwitcher`'s default list and from Rollup, but is reachable via "Show
+  `TripSwitcher`'s default list and from Active budgets (but remains in Annual spending), but is reachable via "Show
   archived" and still fully usable (Entry/List/Budget/Export) while active.
   Archive the active trip with another non-archived trip present — confirm
   auto-switch. Archive down to zero non-archived trips — confirm no errors
-  and Rollup shows its empty state.
+  and Active budgets shows its empty state.
 - Backup/restore round-trip: back up, open the downloaded `.json` and eyeball
   its shape, then mutate data (add an expense, rename a trip, archive one),
   restore that same file, and confirm every trip/expense/budget/archived
@@ -377,3 +377,8 @@ publishes `dist/` to GitHub Pages on push to `main`.
 
 ### Annual rollup
 - Selected year includes archived trips, splits actual/planned, excludes pending USD from money totals but counts them, and reconciles category/month/trip totals. Trips spanning years are split by expense date. Active budget rollup remains separately selectable.
+
+### Current additional coverage
+- Annual rows sort by actual plus planned expenditure, name and latest expense date; labels separate actual and planned. Naming guidance appears on create/rename without enforcement.
+- Full ZIP backup preserves photo/PDF bytes and slot association, including archived trips; legacy JSON omits receipts.
+- UpdateToast regressions cover manual check, timestamp, reconnection, offline state, dismissal and explicit reload.

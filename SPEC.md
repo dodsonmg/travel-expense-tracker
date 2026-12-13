@@ -130,14 +130,12 @@ in the List view (with their own filter/badge) and in the Budget view below.
    GBP→USD fallback, keeping the "never mix currencies" rule intact here too.
    A category with no budget set shows `$0.00` and goes negative as soon as
    anything is spent/planned against it.
-6. **Rollup** (Phase 5) — one tile per non-archived trip showing that trip's
+6. **Rollup** (Phase 5) — defaults to Annual spending (see below); Active budgets shows one tile per non-archived trip showing that trip's
    Budget/Actual/Planned/Remaining (same shape as the Budget tab's Total
    tile), plus a grand total across all of them. Tapping a tile switches to
    that trip and opens its Budget tab.
 
-No Help/FAQ tab in the MVP — there's no DTS-specific domain vocabulary to
-teach (no "USD pending vs. incomplete vs. mismatch," no M&IE vs. MILEAGE). If
-that turns out to be wrong, add one later.
+7. **Help** — install instructions, workflow FAQ, build ID and manual update check.
 
 ## Export
 
@@ -242,13 +240,12 @@ Same as `dts-expense-tracker`, minus what's not needed:
     expense, restorable as a full replace (confirm-gated), plus a dismissible
     nudge toast once both a time and an edit-count threshold since the last
     backup are crossed.
-12. Receipt photos. (not committed — don't pull this forward without being
-    asked)
+12. **Done — receipt attachments:** two photos or PDFs per expense, receipt ZIP export and full ZIP backup/restore.
 
 **Phase 5 — trip archiving & rollup**
 13. ~~Archive/unarchive a trip.~~ **Done** — `Trip.archived` (additive, no
     migration). Archived trips are hidden from the header switcher's default
-    list (revealed via "Show archived") and from the Rollup below, but never
+    list (revealed via "Show archived") and from Active budgets (not Annual spending), but never
     deleted and remain fully usable if still active — orthogonal to trip
     deletion, which still requires keeping at least one trip regardless of
     archived status.
@@ -266,3 +263,7 @@ backups omit attachment references. Full ZIP backups include the all-trip JSON s
 ### Annual spending rollup
 
 The default Rollup mode aggregates recorded expense dates by calendar year across every trip including archived ones. USD actual and planned remain separate; pending USD rows are counted but never estimated. Trip budgets are not allocated to calendar years because they have no year or travel dates. The existing Active budgets mode remains unchanged.
+
+### App updates and naming
+
+The app checks on registration, foreground, reconnection and every 15 minutes while visible and online. Help shows the build ID, last successful check and Check for updates button. Save unfinished work before choosing Reload; dismissing the alert leaves Reload available in Help. Names are free text; create/rename suggests Destination – Mon YYYY. Annual trip rows sort by actual plus planned expenditure, name or latest expense date. Names are not automatically classified.
