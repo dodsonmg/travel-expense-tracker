@@ -106,7 +106,7 @@ export function PhotoField({ preview, onSelect, onRemove, idPrefix }: Props) {
 
   return (
     <div className="field">
-      <span>Receipt photo</span>
+      <span>{idPrefix.endsWith("-second") ? "Additional receipt" : "Receipt"}</span>
 
       {preview && (
         isImageAttachment(preview.type) ? (

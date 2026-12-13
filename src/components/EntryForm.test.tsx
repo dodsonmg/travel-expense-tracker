@@ -114,3 +114,15 @@ it('attaches a selected receipt to the newly created expense', async () => {
   await user.click(screen.getByRole('button', { name: /save & add another/i }));
   expect(onAttachPhoto).toHaveBeenCalledWith('new-expense', file);
 });
+
+it('attaches a second receipt in its own slot', async () => {
+  const user = userEvent.setup();
+  const onAttachPhoto = vi.fn(async () => {});
+  render(<EntryForm onAdd={() => 'new'} onDone={vi.fn()} onAttachPhoto={onAttachPhoto} />);
+  await user.type(screen.getByLabelText(/USD/i), '12');
+  const second = new File(['second'], 'second.jpg', { type: 'image/jpeg' });
+  await user.upload(screen.getByTestId('entry-second-photo-input'), second);
+  await screen.findByAltText('Attached receipt');
+  await user.click(screen.getByRole('button', { name: /save & add another/i }));
+  expect(onAttachPhoto).toHaveBeenCalledWith('new', second, 1);
+});

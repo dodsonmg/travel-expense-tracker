@@ -6,7 +6,7 @@ import { PhotoField } from './PhotoField';
 
 interface Props {
   onAdd: (data: Omit<Expense, 'id' | 'tripId'>) => string | void;
-  onAttachPhoto?: (id: string, blob: Blob) => Promise<void>;
+  onAttachPhoto?: (id: string, blob: Blob, slot?: number) => Promise<void>;
   onDone: () => void;
 }
 
@@ -22,6 +22,8 @@ export function EntryForm({ onAdd, onDone, onAttachPhoto }: Props) {
 
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+  const [second, setSecond] = useState<{ blob: Blob; url: string } | null>(null);
+  useEffect(() => () => { if (second) URL.revokeObjectURL(second.url); }, [second]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const amountGbp = parseAmount(gbp);
@@ -41,10 +43,11 @@ export function EntryForm({ onAdd, onDone, onAttachPhoto }: Props) {
       status: planned ? 'planned' : 'actual',
     });
     let receiptSaved = true;
-    try { if (photo && id && onAttachPhoto) await onAttachPhoto(id, photo.blob); }
+    try { if (photo && id && onAttachPhoto) await onAttachPhoto(id, photo.blob); if (second && id && onAttachPhoto) await onAttachPhoto(id, second.blob, 1); }
     catch { receiptSaved = false; setError('Expense saved, but receipt could not be saved. Add it from List.'); }
     finally { setSaving(false); }
     setPhoto(null);
+    setSecond(null);
     setGbp('');
     setUsd('');
     setNote('');
@@ -130,6 +133,7 @@ export function EntryForm({ onAdd, onDone, onAttachPhoto }: Props) {
       </label>
 
       {onAttachPhoto && <PhotoField idPrefix="entry" preview={photo ? { url: photo.url, type: photo.blob.type } : null} onSelect={(blob) => setPhoto({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setPhoto(null)} />}
+      {onAttachPhoto && <PhotoField idPrefix="entry-second" preview={second ? { url: second.url, type: second.blob.type } : null} onSelect={(blob) => setSecond({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setSecond(null)} />}
       {error && <p role="alert">{error}</p>}
       <div className="form__actions">
         <button type="submit" className="btn btn--primary" disabled={!canSave || saving}>

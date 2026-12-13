@@ -48,22 +48,22 @@ export function useTripData(tripId: string) {
     );
   }, []);
 
-  const attachPhoto = useCallback(async (id: string, blob: Blob) => {
+  const attachPhoto = useCallback(async (id: string, blob: Blob, slot = 0) => {
     const photoId = newId();
     await savePhoto(tripId, photoId, blob);
     if (currentTrip.current !== tripId) {
       await deletePhoto(tripId, photoId);
       throw new Error("Trip changed during attachment");
     }
-    const old = expenses.find((e) => e.id === id)?.photoIds ?? [];
-    setExpenses((prev) => prev.map((e) => e.id === id ? { ...e, photoIds: [photoId] } : e));
-    await Promise.all(old.map((p) => deletePhoto(tripId, p)));
+    const old = expenses.find((e) => e.id === id)?.photoIds?.[slot];
+    setExpenses((prev) => prev.map((e) => { if (e.id !== id) return e; const ids = [...(e.photoIds ?? [])]; while (ids.length <= slot) ids.push(""); ids[slot] = photoId; return { ...e, photoIds: ids }; }));
+    if (old) await deletePhoto(tripId, old);
   }, [expenses, tripId]);
 
-  const removePhoto = useCallback((id: string) => {
-    const old = expenses.find((e) => e.id === id)?.photoIds ?? [];
-    setExpenses((prev) => prev.map((e) => e.id === id ? { ...e, photoIds: [] } : e));
-    void Promise.all(old.map((p) => deletePhoto(tripId, p)));
+  const removePhoto = useCallback((id: string, slot = 0) => {
+    const old = expenses.find((e) => e.id === id)?.photoIds?.[slot];
+    setExpenses((prev) => prev.map((e) => { if (e.id !== id) return e; const ids = [...(e.photoIds ?? [])]; if (slot < ids.length) ids[slot] = ""; while (ids.at(-1) === "") ids.pop(); return { ...e, photoIds: ids }; }));
+    if (old) void deletePhoto(tripId, old);
   }, [expenses, tripId]);
 
   const getPhoto = useCallback((id: string) => loadPhoto(tripId, id), [tripId]);

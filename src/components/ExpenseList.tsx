@@ -9,8 +9,8 @@ interface Props {
   expenses: Expense[];
   onUpdate: (id: string, patch: Partial<Expense>) => void;
   onDelete: (id: string) => void;
-  onAttachPhoto?: (id: string, blob: Blob) => Promise<void>;
-  onRemovePhoto?: (id: string) => void;
+  onAttachPhoto?: (id: string, blob: Blob, slot?: number) => Promise<void>;
+  onRemovePhoto?: (id: string, slot?: number) => void;
   onLoadPhoto?: (id: string) => Promise<Blob | null>;
 }
 
@@ -67,8 +67,8 @@ export function ExpenseList({ expenses, onUpdate, onDelete, onAttachPhoto, onRem
               <EditRow
                 key={e.id}
                 expense={e}
-                onAttachPhoto={onAttachPhoto && ((blob) => onAttachPhoto(e.id, blob))}
-                onRemovePhoto={onRemovePhoto && (() => onRemovePhoto(e.id))}
+                onAttachPhoto={onAttachPhoto && ((blob, slot) => onAttachPhoto(e.id, blob, slot))}
+                onRemovePhoto={onRemovePhoto && ((slot) => onRemovePhoto(e.id, slot))}
                 onLoadPhoto={onLoadPhoto}
                 onSave={(patch) => {
                   onUpdate(e.id, patch);
@@ -106,7 +106,7 @@ export function ExpenseList({ expenses, onUpdate, onDelete, onAttachPhoto, onRem
                     </span>
                   </div>
                 </div>
-                {e.photoIds?.[0] && onLoadPhoto && <button type="button" className="btn btn--small" onClick={async () => { const blob = await onLoadPhoto(e.photoIds![0]); if (blob) setViewing({ url: URL.createObjectURL(blob), type: blob.type }); }}>View receipt</button>}
+                {onLoadPhoto && e.photoIds?.map((id, slot) => id && <button key={id} type="button" className="btn btn--small" onClick={async () => { const blob = await onLoadPhoto(id); if (blob) setViewing({ url: URL.createObjectURL(blob), type: blob.type }); }}>View receipt {slot + 1}</button>)}
               </li>
             ),
           )}
@@ -121,8 +121,8 @@ interface EditProps {
   expense: Expense;
   onSave: (patch: Partial<Expense>) => void;
   onCancel: () => void;
-  onAttachPhoto?: (blob: Blob) => Promise<void>;
-  onRemovePhoto?: () => void;
+  onAttachPhoto?: (blob: Blob, slot?: number) => Promise<void>;
+  onRemovePhoto?: (slot?: number) => void;
   onLoadPhoto?: (id: string) => Promise<Blob | null>;
   onDelete: () => void;
 }
@@ -137,6 +137,11 @@ function EditRow({ expense, onSave, onCancel, onDelete, onAttachPhoto, onRemoveP
 
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null | undefined>(undefined);
   const [existing, setExisting] = useState<{ url: string; type: string } | null>(null);
+  const [second, setSecond] = useState<{ blob: Blob; url: string } | null | undefined>(undefined);
+  const [existingSecond, setExistingSecond] = useState<{ url: string; type: string } | null>(null);
+  const secondId = expense.photoIds?.[1];
+  useEffect(() => { let alive = true; let url: string | null = null; if (secondId && onLoadPhoto) void onLoadPhoto(secondId).then((blob) => { if (alive && blob) { url = URL.createObjectURL(blob); setExistingSecond({ url, type: blob.type }); } }); return () => { alive = false; if (url) URL.revokeObjectURL(url); }; }, [secondId, onLoadPhoto]);
+  useEffect(() => () => { if (second) URL.revokeObjectURL(second.url); }, [second]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const photoId = expense.photoIds?.[0];
@@ -206,6 +211,7 @@ function EditRow({ expense, onSave, onCancel, onDelete, onAttachPhoto, onRemoveP
         <span>Reserved / not yet paid (planned)</span>
       </label>
       {onAttachPhoto && <PhotoField idPrefix="edit" preview={photo === undefined ? existing : photo ? { url: photo.url, type: photo.blob.type } : null} onSelect={(blob) => setPhoto({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setPhoto(null)} />}
+      {onAttachPhoto && <PhotoField idPrefix="edit-second" preview={second === undefined ? existingSecond : second ? { url: second.url, type: second.blob.type } : null} onSelect={(blob) => setSecond({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setSecond(null)} />}
       {error && <p role="alert">{error}</p>}
       <div className="form__actions">
         <button
@@ -217,6 +223,8 @@ function EditRow({ expense, onSave, onCancel, onDelete, onAttachPhoto, onRemoveP
             try {
               if (photo && onAttachPhoto) await onAttachPhoto(photo.blob);
               else if (photo === null) onRemovePhoto?.();
+              if (second && onAttachPhoto) await onAttachPhoto(second.blob, 1);
+              else if (second === null) onRemovePhoto?.(1);
             } catch { setError('Could not save receipt. Try again.'); setSaving(false); return; }
             onSave({
               date,
