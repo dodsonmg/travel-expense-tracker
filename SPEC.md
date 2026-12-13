@@ -262,4 +262,4 @@ Same as `dts-expense-tracker`, minus what's not needed:
 Receipt IDs are optional on expenses. Binary attachments are stored separately
 by trip and receipt ID. Trip deletion sweeps these blobs. Existing JSON
 backups omit attachment references; attachment-inclusive backup is a separate
-feature. The photo capture UI enables one compressed receipt per expense on Entry or List. Removal and replacement are supported.
+feature. The photo capture UI enables one compressed image or original PDF (up to 10 MB) per expense on Entry or List. Removal and replacement are supported.
