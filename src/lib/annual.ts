@@ -31,13 +31,14 @@ export function annualSpending(trips: Trip[], expenses: Record<string, Expense[]
   const categories = CATEGORIES.map((label) => ({ label, ...empty() }));
   const months = Array.from({ length: 12 }, (_, month) => ({ month, ...empty() }));
   const byTrip = trips.map((trip) => {
-    const row = { id: trip.id, name: trip.name, archived: !!trip.archived, ...empty() };
+    const row = { id: trip.id, name: trip.name, archived: !!trip.archived, latestDate: '', ...empty() };
     for (const e of expenses[trip.id] ?? []) {
       if (!e.date.startsWith(`${year}-`) || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) continue;
       const month = Number(e.date.slice(5, 7)) - 1;
       if (month < 0 || month > 11) continue;
       add(total, e);
       add(row, e);
+      if (e.date > row.latestDate) row.latestDate = e.date;
       const category = categories.find((c) => c.label === e.category);
       if (category) add(category, e);
       add(months[month], e);
@@ -45,4 +46,17 @@ export function annualSpending(trips: Trip[], expenses: Record<string, Expense[]
     return row;
   }).filter((row) => row.count > 0).sort((a, b) => b.actual + b.planned - a.actual - a.planned);
   return { total, categories, months, byTrip };
+}
+
+export type AnnualTripSort = 'spending' | 'name' | 'date';
+type AnnualTripRow = ReturnType<typeof annualSpending>['byTrip'][number];
+
+// Date means most recent recorded expense in the selected calendar year.
+export function sortAnnualTrips(rows: AnnualTripRow[], sort: AnnualTripSort): AnnualTripRow[] {
+  const byName = (a: AnnualTripRow, b: AnnualTripRow) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }) || a.id.localeCompare(b.id);
+  return [...rows].sort((a, b) => {
+    if (sort === 'name') return byName(a, b);
+    if (sort === 'date') return b.latestDate.localeCompare(a.latestDate) || byName(a, b);
+    return (b.actual + b.planned) - (a.actual + a.planned) || byName(a, b);
+  });
 }

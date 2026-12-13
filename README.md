@@ -29,7 +29,7 @@ for test coverage.
 - **Multi-trip** — create, rename, switch between, and delete trips from a
   header trip switcher. Each trip has its own expenses and per-category
   budget; a device always keeps at least one trip.
-- **Annual spending** — calendar-year paid/planned USD totals across all trips, including archived trips; by trip, category and month. Active-trip budgets remain available separately.
+- **Annual spending** — calendar-year paid/planned USD totals across all trips, including archived trips; by trip, category and month; trip list sorts by expenditure, name or latest expense date. Active-trip budgets remain available separately.
 - **Trip archiving & rollup** — archive a finished trip to hide it from the
   everyday switcher list (still reachable via "Show archived," never
   deleted) and from the **Rollup** tab, which shows one tile per active trip
