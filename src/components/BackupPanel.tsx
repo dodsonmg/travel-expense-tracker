@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Trip } from '../types';
 import type { LastBackupInfo } from '../db';
+import { parseAttachmentBackup } from '../lib/attachmentBackup';
 import { useBackup } from '../useBackup';
 import { downloadBlob } from '../lib/share';
 import { validateBackupFile, type BackupFileV1 } from '../lib/backup';
@@ -24,19 +25,19 @@ function relativeDays(at: string): string {
 // meant for reading or sharing, not restoring. Rendered inside ExportView
 // rather than a separate tab.
 export function BackupPanel({ trips, activeTripId, lastBackup, onBackedUp }: Props) {
-  const { exportBackup, restoreBackup } = useBackup(activeTripId);
+  const { exportBackup, restoreBackup, exportFullBackup, restoreFullBackup } = useBackup(activeTripId);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ file: BackupFileV1; rawText: string } | null>(null);
+  const [pending, setPending] = useState<{ file: BackupFileV1; rawText: string; full?: Awaited<ReturnType<typeof parseAttachmentBackup>> } | null>(null);
   const [busy, setBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  async function handleBackup() {
+  async function handleBackup(full = false) {
     setBusy(true);
     setStatus(null);
     setError(null);
     try {
-      const { blob, name } = await exportBackup();
+      const { blob, name } = await (full ? exportFullBackup() : exportBackup());
       downloadBlob(blob, name);
       setStatus(`Saved ${name}`);
       onBackedUp();
@@ -55,6 +56,11 @@ export function BackupPanel({ trips, activeTripId, lastBackup, onBackedUp }: Pro
 
     setError(null);
     setStatus(null);
+    if (file.name.toLowerCase().endsWith('.zip')) {
+      try { const full = await parseAttachmentBackup(file); setPending({ file: full.file, rawText: '', full }); }
+      catch (err) { setPending(null); setError(err instanceof Error ? err.message : 'Invalid ZIP backup.'); }
+      return;
+    }
     const rawText = await file.text();
     let json: unknown;
     try {
@@ -78,7 +84,8 @@ export function BackupPanel({ trips, activeTripId, lastBackup, onBackedUp }: Pro
     setBusy(true);
     setError(null);
     try {
-      await restoreBackup(pending.rawText);
+      if (pending.full) await restoreFullBackup(pending.full);
+      else await restoreBackup(pending.rawText);
       onBackedUp();
       window.location.reload();
     } catch {
@@ -90,7 +97,7 @@ export function BackupPanel({ trips, activeTripId, lastBackup, onBackedUp }: Pro
   return (
     <div className="card stack">
       <p className="muted small">
-        A backup of every trip and expense (excluding receipt attachments), for safekeeping or a new
+        ZIP backs up every trip, expense and receipt. JSON excludes receipt attachments. Use either for a new
         device — restores exactly. The exports above are for reading or
         sharing, not restoring.
       </p>
@@ -99,14 +106,15 @@ export function BackupPanel({ trips, activeTripId, lastBackup, onBackedUp }: Pro
         Last backup: {lastBackup ? relativeDays(lastBackup.at) : 'never'}
       </p>
 
-      <button type="button" className="btn" disabled={busy} onClick={handleBackup}>
+      <button type="button" className="btn" disabled={busy} onClick={() => void handleBackup()}>
         Download backup (.json)
       </button>
 
+      <button type="button" className="btn" disabled={busy} onClick={() => void handleBackup(true)}>Download full backup with receipts (.zip)</button>
       <input
         ref={fileInputRef}
         type="file"
-        accept="application/json"
+        accept="application/json,application/zip,.zip"
         className="visually-hidden"
         onChange={handleFileSelected}
       />
