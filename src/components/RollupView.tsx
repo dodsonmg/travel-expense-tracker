@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { AnnualRollup } from './AnnualRollup';
 import type { Expense, Trip } from '../types';
 import { money } from '../lib/format';
 import { sumBudgetTotals, tripBudgetTotal, type BudgetTotal } from '../lib/budget';
@@ -12,7 +14,18 @@ interface Props {
 // Cross-trip counterpart to BudgetView's Total tile: one tile per
 // non-archived trip, plus a grand-total tile summing across all of them.
 export function RollupView({ trips, expensesByTripId, loaded, onSelectTrip }: Props) {
+  const [mode, setMode] = useState<'annual' | 'active'>('annual');
   if (!loaded) return <p className="muted">Loading…</p>;
+  return <div className="stack">
+    <div className="rollup-modes">
+      <button type="button" className={`btn${mode === 'annual' ? ' btn--primary' : ''}`} aria-pressed={mode === 'annual'} onClick={() => setMode('annual')}>Annual spending</button>
+      <button type="button" className={`btn${mode === 'active' ? ' btn--primary' : ''}`} aria-pressed={mode === 'active'} onClick={() => setMode('active')}>Active budgets</button>
+    </div>
+    {mode === 'annual' ? <AnnualRollup trips={trips} expensesByTripId={expensesByTripId} onSelectTrip={onSelectTrip} /> : <ActiveRollup trips={trips} expensesByTripId={expensesByTripId} loaded={loaded} onSelectTrip={onSelectTrip} />}
+  </div>;
+}
+
+function ActiveRollup({ trips, expensesByTripId, onSelectTrip }: Props) {
 
   const visibleTrips = trips.filter((t) => !t.archived);
 

@@ -621,3 +621,18 @@ h2 {
   margin: 0.6rem 0 0;
 }
 
+
+/* Annual spending overview */
+.rollup-modes { display: flex; gap: .5rem; }
+.rollup-modes > button { flex: 1; min-width: 0; }
+.annual-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.annual-trip { width: 100%; display: flex; justify-content: space-between; gap: .5rem; align-items: center; padding: .75rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.annual-trip > span:first-child { overflow-wrap: anywhere; min-width: 0; }
+.annual-trip > span:last-child { text-align: right; flex-shrink: 0; }
+.annual-trip small { display: block; font-size: .72rem; }
+.annual-table { font-size: .8rem; }
+.annual-month { display: grid; grid-template-columns: 2rem minmax(0, 1fr) minmax(5rem, auto); gap: .5rem; align-items: center; padding: .2rem 0; font-size: .8rem; }
+.annual-month > span:last-child { text-align: right; }
+.annual-bar { height: .55rem; display: flex; background: var(--line); border-radius: 3px; overflow: hidden; }
+.annual-bar > span { background: var(--accent); }
+.annual-bar > .annual-bar__planned { opacity: .45; }

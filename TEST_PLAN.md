@@ -374,3 +374,6 @@ a built app):
 `ci.yml` runs `npm run lint`, `npm run typecheck`, `npm test`, and
 `npm run build` on push/PR, matching the reference app's pipeline. `deploy.yml`
 publishes `dist/` to GitHub Pages on push to `main`.
+
+### Annual rollup
+- Selected year includes archived trips, splits actual/planned, excludes pending USD from money totals but counts them, and reconciles category/month/trip totals. Trips spanning years are split by expense date. Active budget rollup remains separately selectable.
