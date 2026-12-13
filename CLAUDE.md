@@ -103,6 +103,8 @@ something that only renders post-load).
   (Entry/List/Totals/Budget/Rollup/Export); it also mounts `UpdateToast` and
   `BackupNudgeToast`.
 
+HelpView is static and should remain consistent with the domain invariants below.
+
 ## Domain invariants — get these wrong and the tool is misleading
 
 1. **Currencies are never summed together.** GBP and USD stay separate; there
@@ -159,7 +161,7 @@ usd_pending, planned, note), then `TOTALS BY CATEGORY` (one row per fixed
 category, actual-only) plus a `TOTAL` row, then `BUDGET VS ACTUAL` (one row
 per category: budget_usd, actual_usd, planned_usd, remaining_usd) plus a
 `TOTAL` row. Money cells are plain 2-dp numbers (or blank) — no currency
-glyphs.
+glyphs. Formula-like CSV text is neutralized with an apostrophe.
 
 The formatted `.xlsx` (`buildXlsx`, ExcelJS) renders from the same
 `report.ts` model: a **Totals** sheet (USD-pending rows highlighted,

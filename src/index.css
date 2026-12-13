@@ -595,3 +595,29 @@ h2 {
   flex: 0 0 auto;
 }
 
+.help-steps-label {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.help-steps-label:first-of-type {
+  margin-top: 0.4rem;
+}
+.help-steps,
+.help-faq-list {
+  margin: 0.6rem 0;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.card summary {
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.card summary + p {
+  margin: 0.6rem 0 0;
+}
+

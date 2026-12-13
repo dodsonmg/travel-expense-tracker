@@ -8,6 +8,7 @@ import { ExpenseList } from './components/ExpenseList';
 import { TotalsView } from './components/TotalsView';
 import { BudgetView } from './components/BudgetView';
 import { RollupView } from './components/RollupView';
+import { HelpView } from './components/HelpView';
 import { ExportView } from './components/ExportView';
 import { TripSwitcher } from './components/TripSwitcher';
 import { UpdateToast } from './components/UpdateToast';
@@ -20,6 +21,7 @@ const TABS = [
   { id: 'budget', label: 'Budget', icon: '🎯' },
   { id: 'rollup', label: 'Rollup', icon: '🧳' },
   { id: 'export', label: 'Export', icon: '⇪' },
+  { id: 'help', label: 'Help', icon: '?' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -87,6 +89,8 @@ export default function App() {
             }}
           />
         );
+      case 'help':
+        return <HelpView />;
       case 'export':
         return (
           <ExportView

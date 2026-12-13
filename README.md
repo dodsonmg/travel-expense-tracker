@@ -24,6 +24,7 @@ for test coverage.
   Share API where available, or downloaded.
 - **Installable & offline** — "Add to Home Screen"; works with no signal
   after first load. A dismissible toast surfaces update/offline-ready status.
+- **Help** — iPhone and Android installation steps and common workflow questions.
 - **Multi-trip** — create, rename, switch between, and delete trips from a
   header trip switcher. Each trip has its own expenses and per-category
   budget; a device always keeps at least one trip.

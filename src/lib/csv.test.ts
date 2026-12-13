@@ -51,6 +51,17 @@ describe('buildCsv', () => {
     expect(csv).toContain('"taxi, ""receipt"" #4"');
   });
 
+  it.each(['=1+1', '+SUM(A1)', '-SUM(A1)', '@SUM(A1)', '  =1+1', '\t=1+1'])(
+    'neutralizes formula-like notes: %s',
+    (note) => {
+      expect(buildCsv([exp({ note })])).toContain(`,'${note}`);
+    },
+  );
+
+  it('preserves negative numeric budget balances', () => {
+    expect(buildCsv([exp({ amount_usd: 12 })])).toContain('Accommodation,0.00,12.00,0.00,-12.00');
+  });
+
   it('includes a totals-by-category block and a grand total row', () => {
     const csv = buildCsv([
       exp({ category: 'Transport', amount_gbp: 10, amount_usd: 12 }),

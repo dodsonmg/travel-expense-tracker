@@ -62,6 +62,7 @@ typecheck, test, build) on every push/PR.
 - A note or value containing a comma, quote, or newline is escaped per RFC
   4180 (matches the reference app's `cell()` behavior) — round-trip through a
   CSV parser recovers the original string.
+- Formula-like text is prefixed with an apostrophe; negative numeric balances remain numeric.
 - Null amounts render as blank cells, not "null"/"NaN".
 - A planned/reserved expense row is flagged in the `planned` column and
   excluded from the TOTALS BY CATEGORY block.
@@ -169,6 +170,9 @@ Receipt storage tests cover byte round-trip, trip isolation and trip deletion. J
   `shouldNudge` goes false immediately.
 
 ## 3. Components (Testing Library)
+
+### `HelpView`
+- Both platform installation instructions and planned/backup explanations render.
 
 ### `EntryForm`
 - A selected receipt is attached to the newly created expense ID; compression dimensions and lightbox behavior have separate tests.
