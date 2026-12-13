@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { Trip } from '../types';
 
 interface Props {
@@ -23,6 +23,7 @@ export function TripSwitcher({
   onDelete,
   onSetArchived,
 }: Props) {
+  const namingHintId = useId();
   const [open, setOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -66,6 +67,7 @@ export function TripSwitcher({
           <>
             <input
               type="text"
+              aria-describedby={namingHintId}
               value={renameValue}
               autoFocus
               onChange={(e) => setRenameValue(e.target.value)}
@@ -165,6 +167,7 @@ export function TripSwitcher({
 
       {open && (
         <div className="card stack trip-switch__panel">
+          {(creating || renamingId !== null) && <p id={namingHintId} className="muted small">Suggested naming: Destination – Mon YYYY, e.g. UK – Nov 2026. Use a consistent destination prefix to group trips by name.</p>}
           {visibleTrips.map((t) => renderRow(t))}
 
           {archivedTrips.length > 0 && (
@@ -184,7 +187,8 @@ export function TripSwitcher({
             <div className="trip-switch__row">
               <input
                 type="text"
-                value={createValue}
+                aria-describedby={namingHintId}
+              value={createValue}
                 placeholder="Trip name"
                 autoFocus
                 onChange={(e) => setCreateValue(e.target.value)}
