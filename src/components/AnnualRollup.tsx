@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Trip, Expense } from '../types';
-import { annualSpending, annualYears } from '../lib/annual';
+import { annualSpending, annualYears, sortAnnualTrips, type AnnualTripSort } from '../lib/annual';
 import { money } from '../lib/format';
 
 interface Props {
@@ -14,6 +14,7 @@ const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct',
 export function AnnualRollup({ trips, expensesByTripId, onSelectTrip }: Props) {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
+  const [tripSort, setTripSort] = useState<AnnualTripSort>('spending');
   const years = annualYears(trips, expensesByTripId, currentYear);
   const { total, categories, months, byTrip } = annualSpending(trips, expensesByTripId, year);
   const maxMonth = Math.max(1, ...months.map((m) => m.actual + m.planned));
@@ -41,7 +42,15 @@ export function AnnualRollup({ trips, expensesByTripId, onSelectTrip }: Props) {
       {!total.count ? <p className="muted">No expenses recorded for {year}.</p> : <>
         <div className="card">
           <h2>By trip</h2>
-          {byTrip.map((trip) => (
+          <label className="field">
+            <span>Sort trips by</span>
+            <select value={tripSort} onChange={(e) => setTripSort(e.target.value as AnnualTripSort)}>
+              <option value="spending">Expenditure (highest first)</option>
+              <option value="name">Trip name (A–Z)</option>
+              <option value="date">Latest expense date</option>
+            </select>
+          </label>
+          {sortAnnualTrips(byTrip, tripSort).map((trip) => (
             <button className="annual-trip" type="button" key={trip.id} onClick={() => onSelectTrip(trip.id)}>
               <span>{trip.name}{trip.archived && <span className="muted small"> · Archived</span>}</span>
               <span>{usd(trip.actual)}<small className="muted">Paid · {usd(trip.planned)} planned</small></span>
