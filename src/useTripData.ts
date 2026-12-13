@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Expense } from './types';
-import { loadExpenses, saveExpenses } from './db';
+import { loadExpenses, saveExpenses, savePhoto, loadPhoto, deletePhoto } from './db';
 import { newId } from './lib/id';
 
 // Loads one trip's expenses from IndexedDB, keeps them in React state, and
@@ -12,6 +12,8 @@ import { newId } from './lib/id';
 export function useTripData(tripId: string) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const currentTrip = useRef(tripId);
+  useEffect(() => { currentTrip.current = tripId; }, [tripId]);
   const ready = loadedFor === tripId;
 
   useEffect(() => {
@@ -33,7 +35,9 @@ export function useTripData(tripId: string) {
 
   const addExpense = useCallback(
     (data: Omit<Expense, 'id' | 'tripId'>) => {
-      setExpenses((prev) => [{ ...data, id: newId(), tripId }, ...prev]);
+      const id = newId();
+      setExpenses((prev) => [{ ...data, id, tripId }, ...prev]);
+      return id;
     },
     [tripId],
   );
@@ -44,9 +48,31 @@ export function useTripData(tripId: string) {
     );
   }, []);
 
+  const attachPhoto = useCallback(async (id: string, blob: Blob) => {
+    const photoId = newId();
+    await savePhoto(tripId, photoId, blob);
+    if (currentTrip.current !== tripId) {
+      await deletePhoto(tripId, photoId);
+      throw new Error("Trip changed during attachment");
+    }
+    const old = expenses.find((e) => e.id === id)?.photoIds ?? [];
+    setExpenses((prev) => prev.map((e) => e.id === id ? { ...e, photoIds: [photoId] } : e));
+    await Promise.all(old.map((p) => deletePhoto(tripId, p)));
+  }, [expenses, tripId]);
+
+  const removePhoto = useCallback((id: string) => {
+    const old = expenses.find((e) => e.id === id)?.photoIds ?? [];
+    setExpenses((prev) => prev.map((e) => e.id === id ? { ...e, photoIds: [] } : e));
+    void Promise.all(old.map((p) => deletePhoto(tripId, p)));
+  }, [expenses, tripId]);
+
+  const getPhoto = useCallback((id: string) => loadPhoto(tripId, id), [tripId]);
+
   const deleteExpense = useCallback((id: string) => {
+    const old = expenses.find((e) => e.id === id)?.photoIds ?? [];
     setExpenses((prev) => prev.filter((e) => e.id !== id));
-  }, []);
+    void Promise.all(old.map((p) => deletePhoto(tripId, p)));
+  }, [expenses, tripId]);
 
   return {
     loaded: ready,
@@ -54,6 +80,9 @@ export function useTripData(tripId: string) {
     addExpense,
     updateExpense,
     deleteExpense,
+    attachPhoto,
+    removePhoto,
+    getPhoto,
   };
 }
 

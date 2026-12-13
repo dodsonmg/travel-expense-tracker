@@ -50,7 +50,7 @@ export default function App() {
     switch (tab) {
       case 'entry':
         return (
-          <EntryForm onAdd={tripData.addExpense} onDone={() => setTab('list')} />
+          <EntryForm onAdd={tripData.addExpense} onAttachPhoto={tripData.attachPhoto} onDone={() => setTab('list')} />
         );
       case 'list':
         return (
@@ -58,6 +58,9 @@ export default function App() {
             expenses={tripData.expenses}
             onUpdate={tripData.updateExpense}
             onDelete={tripData.deleteExpense}
+            onAttachPhoto={tripData.attachPhoto}
+            onRemovePhoto={tripData.removePhoto}
+            onLoadPhoto={tripData.getPhoto}
           />
         );
       case 'totals':
