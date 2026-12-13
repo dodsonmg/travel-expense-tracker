@@ -71,7 +71,7 @@ mode). Data persists across reloads via IndexedDB.
 | `npm test` | Run the Vitest suite once |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run coverage` | Test coverage report |
-| `npm run gen-icons` | Regenerate the app icon (suitcase) |
+| `npm run gen-icons` | Regenerate the app icon (travel hedgehog) |
 
 > **PWA note:** the service worker only runs against a built app. To test
 > install/offline behavior, run `npm run build && npm run preview` and open it
@@ -110,7 +110,7 @@ src/
                     create/rename/switch/delete/archive) + UpdateToast +
                     BackupNudgeToast + BackupPanel (rendered inside Export)
   App.tsx           Tab shell
-scripts/gen-icons.mjs  Rasterizes the suitcase SVG to every icon size (sharp)
+scripts/gen-icons.mjs  Rasterizes the travel hedgehog SVG to every icon size (sharp)
 ```
 
 The domain invariants (currencies never summed, fixed category order, USD
