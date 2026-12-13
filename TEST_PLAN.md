@@ -168,6 +168,9 @@ typecheck, test, build) on every push/PR.
 
 ## 3. Components (Testing Library)
 
+### `HelpView`
+- Both platform installation instructions and planned/backup explanations render.
+
 ### `EntryForm`
 - Cannot submit with both GBP and USD blank (`canSave` false); can submit with
   either one alone.

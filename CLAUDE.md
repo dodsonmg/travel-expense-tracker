@@ -103,6 +103,8 @@ something that only renders post-load).
   (Entry/List/Totals/Budget/Rollup/Export); it also mounts `UpdateToast` and
   `BackupNudgeToast`.
 
+HelpView is static and should remain consistent with the domain invariants below.
+
 ## Domain invariants — get these wrong and the tool is misleading
 
 1. **Currencies are never summed together.** GBP and USD stay separate; there
