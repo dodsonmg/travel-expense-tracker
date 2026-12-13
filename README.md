@@ -33,6 +33,7 @@ for test coverage.
   everyday switcher list (still reachable via "Show archived," never
   deleted) and from the **Rollup** tab, which shows one tile per active trip
   (Budget/Actual/Planned/Remaining) plus a grand total across all of them.
+- **Attachment backup** — full ZIP backup and confirmed restore, including photos and PDFs; legacy JSON still supported.
 - **Full backup/restore** — a versioned, round-trippable JSON snapshot of
   every trip and expense on the device (distinct from the CSV/`.xlsx`
   exports, which are single-trip and display-oriented), with a confirm-gated

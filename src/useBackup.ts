@@ -1,11 +1,14 @@
 import { buildBackupFile, validateBackupFile, backupFilename, type BackupFileV1 } from './lib/backup';
 import {
   loadExpenses,
+  loadPhoto,
+  savePhoto,
   loadTrips,
   saveActiveTripId,
   saveExpenses,
   saveTrips,
 } from './db';
+import { buildAttachmentBackup, parseAttachmentBackup } from './lib/attachmentBackup';
 import type { Trip } from './types';
 
 // The IO layer for full JSON backup/restore, mirroring useTrips.ts/
@@ -44,5 +47,20 @@ export function useBackup(activeTripId: string) {
     return file;
   }
 
-  return { exportBackup, restoreBackup };
+  async function exportFullBackup() {
+    const trips = (await loadTrips()) ?? [];
+    const entries = await Promise.all(trips.map(async (t) => [t.id, await loadExpenses(t.id)] as const));
+    const blob = await buildAttachmentBackup(trips, Object.fromEntries(entries), activeTripId, loadPhoto);
+    return { blob, name: backupFilename().replace('.json', '.zip') };
+  }
+
+  async function restoreFullBackup(parsed: Awaited<ReturnType<typeof parseAttachmentBackup>>) {
+    // Validate and decompress all files before writing; fresh IDs avoid overwriting old receipts.
+    await Promise.all(parsed.receipts.map((r) => savePhoto(r.tripId, r.photoId, r.blob)));
+    await Promise.all(parsed.file.trips.map((t) => saveExpenses(t.id, parsed.file.expenses[t.id] ?? [])));
+    await saveTrips(parsed.file.trips);
+    await saveActiveTripId(parsed.file.activeTripId);
+  }
+
+  return { exportBackup, restoreBackup, exportFullBackup, restoreFullBackup };
 }
