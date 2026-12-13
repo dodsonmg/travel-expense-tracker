@@ -190,12 +190,10 @@ are crossed, resettable via `markBackedUp()`.
 
 ## PWA behavior
 
-`registerType: 'autoUpdate'` (`vite.config.ts`) lets a new service worker take
-over silently once installed, but a tab already open has no way to know — it
-keeps running the old JS in memory until fully closed and relaunched.
-`UpdateToast` (mounted once in `App.tsx`, above the tab content) surfaces that
-moment via `vite-plugin-pwa`'s `useRegisterSW()` hook (through the
-`pwaRegister.ts` indirection, see above).
+ `registerType: 'prompt'` keeps updates waiting until the user chooses Reload.
+ `UpdateToast` registers once, checks on registration, foreground, reconnection,
+ and every 15 minutes while visible and online. Help shows the deployment commit,
+ last successful check, manual check, and a reload option after dismissal.
 
 ## Deployment
 

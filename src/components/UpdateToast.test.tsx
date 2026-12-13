@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { UpdateToast } from './UpdateToast';
 
@@ -32,6 +32,50 @@ describe('UpdateToast', () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('checks manually and displays the last successful check', async () => {
+    const update = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, onLine: true, serviceWorker: {
+      getRegistration: vi.fn().mockResolvedValue({ active: {}, update, waiting: null }),
+    } });
+    render(<UpdateToast showDetails />);
+    fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+    await waitFor(() => expect(screen.getByText(/Check complete/)).toBeInTheDocument());
+    expect(update).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Last checked: Not yet checked')).toBeNull();
+    expect(updateServiceWorker).not.toHaveBeenCalled();
+  });
+
+  it('automatically checks on reconnection without reloading', async () => {
+    const update = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, onLine: true, serviceWorker: {
+      getRegistration: vi.fn().mockResolvedValue({ active: {}, update, waiting: {} }),
+    } });
+    render(<UpdateToast />);
+    fireEvent(window, new Event('online'));
+    await waitFor(() => expect(screen.getByText(/Update available/)).toBeInTheDocument());
+    expect(updateServiceWorker).not.toHaveBeenCalled();
+  });
+
+  it('reports offline without checking', () => {
+    vi.stubGlobal('navigator', { ...navigator, onLine: false });
+    render(<UpdateToast showDetails />);
+    fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+    expect(screen.getByText(/Offline — connect/)).toBeInTheDocument();
+    expect(screen.getByText('Last checked: Not yet checked')).toBeInTheDocument();
+  });
+
+  it('keeps a dismissed update accessible in Help', async () => {
+    needRefresh = true;
+    render(<UpdateToast showDetails />);
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reload app' }));
+    expect(updateServiceWorker).toHaveBeenCalledWith(true);
+  });
+
   it('renders nothing by default', () => {
     render(<UpdateToast />);
     expect(screen.queryByText(/Update available/)).toBeNull();
@@ -43,7 +87,7 @@ describe('UpdateToast', () => {
     const user = userEvent.setup();
     render(<UpdateToast />);
 
-    expect(screen.getByText('Update available.')).toBeInTheDocument();
+    expect(screen.getByText(/Update available./)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reload' }));
     expect(updateServiceWorker).toHaveBeenCalledWith(true);
   });
@@ -54,7 +98,7 @@ describe('UpdateToast', () => {
     render(<UpdateToast />);
 
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(setNeedRefresh).toHaveBeenCalledWith(false);
+    expect(screen.queryByText(/Update available/)).toBeNull();
   });
 
   it('shows the offline-ready toast when not showing the update toast', () => {
