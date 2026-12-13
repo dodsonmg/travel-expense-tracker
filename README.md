@@ -22,6 +22,7 @@ for test coverage.
 - **Exports** — a formatted **`.xlsx`** (ExcelJS) with a totals sheet (pending
   rows highlighted) plus raw rows, and a plain **CSV**. Shared via the Web
   Share API where available, or downloaded.
+- **Receipt ZIP** — spreadsheet with matching receipt filenames and original attachments.
 - **Installable & offline** — "Add to Home Screen"; works with no signal
   after first load. A dismissible toast surfaces update/offline-ready status.
 - **Help** — iPhone and Android installation steps and common workflow questions.
