@@ -14,4 +14,14 @@ describe('HelpView', () => {
     expect(screen.getByText(/counts toward planned spending/)).toBeInTheDocument();
     expect(screen.getByText(/Restore replaces all existing/)).toBeInTheDocument();
   });
+  it('explains manual updates and user-controlled reload', () => {
+    render(<HelpView />);
+    expect(screen.getByText('How do I update the app?')).toBeInTheDocument();
+    expect(screen.getByText(/Save unfinished expenses before choosing Reload/)).toBeInTheDocument();
+  });
+  it('distinguishes annual archived spending and receipt backups', () => {
+    render(<HelpView />);
+    expect(screen.getByText(/Annual spending includes archived trips/)).toBeInTheDocument();
+    expect(screen.getByText(/Full ZIP backup includes every trip/)).toBeInTheDocument();
+  });
 });

@@ -100,7 +100,7 @@ something that only renders post-load).
   per non-archived trip plus a grand total; tapping a tile switches trips and
   jumps to Budget. `BackupPanel` (rendered inside `ExportView`, not a
   separate tab) holds the full backup/restore UI. `App.tsx` is the tab shell
-  (Entry/List/Totals/Budget/Rollup/Export); it also mounts `UpdateToast` and
+  (Entry/List/Totals/Budget/Rollup/Export/Help); it also mounts `UpdateToast` and
   `BackupNudgeToast`.
 
 HelpView is static and should remain consistent with the domain invariants below.
@@ -150,7 +150,7 @@ Annual Rollup is read-only, based on expense dates and includes archived trips. 
    `useTrips.setBudget(tripId, category, amount)` is the only place that
    mutates it.
 9. **Archiving a trip never deletes its data.** `Trip.archived` just hides it
-   from `TripSwitcher`'s default list and from the Rollup tab's totals — it
+   from `TripSwitcher`'s default list and from Active budgets totals (Annual spending includes archived trips) — it
    stays reachable via "Show archived," remains fully usable if it's the
    active trip, and is orthogonal to `deleteTrip`'s "at least one trip"
    invariant (which counts all trips regardless of archived status).
@@ -217,6 +217,8 @@ per-category USD ceiling (`Trip.budget_usd`) plus a `status: 'planned' |
 view/export (invariants 2a, 8). Phase 3 (multi-trip) is done — see
 invariant 6 and the `db.ts`/`useTrips.ts` bullets above. Phase 4's
 backup/restore is done (invariant 9, the Backup format section above); its
-other item, receipt photos, is not. Trip archiving + the Rollup tab (also
+other item, receipt attachments, is implemented: two photos/PDFs per expense, receipt ZIP and full ZIP backup. Trip archiving + the Rollup tab (also
 done) were added beyond the original phased plan — see SPEC.md's Phase 5.
-Don't pull receipt photos forward without being asked.
+Annual spending defaults to calendar-year actual/planned totals including archived trips; the naming hint is advisory.
+
+JSON backups omit receipt references and bytes; full ZIP backups preserve receipts and slot association. Restore validates before writing and replaces device data.

@@ -4,7 +4,7 @@ An offline-first PWA for tracking individual trip expenses by category —
 Transport, Accommodation, Food & Dining, Pet Sitting, Entertainment, Misc.
 
 No backend, no accounts, no sync. All data lives on the device (IndexedDB);
-the only thing that leaves is a CSV/`.xlsx` you choose to export. See
+data leaves only through files you choose to export or back up. See
 [`SPEC.md`](./SPEC.md) for the full product spec and [`TEST_PLAN.md`](./TEST_PLAN.md)
 for test coverage.
 
@@ -24,15 +24,15 @@ for test coverage.
   Share API where available, or downloaded.
 - **Receipt ZIP** — spreadsheet with matching receipt filenames and original attachments.
 - **Installable & offline** — "Add to Home Screen"; works with no signal
-  after first load. A dismissible toast surfaces update/offline-ready status.
+  after first load. The app checks on registration, foreground, reconnection and every 15 minutes while visible and online. Help shows the build ID, last successful check and Check for updates button. Save unfinished work before choosing Reload; dismissing the alert leaves Reload available in Help.
 - **Help** — iPhone and Android installation steps and common workflow questions.
 - **Multi-trip** — create, rename, switch between, and delete trips from a
   header trip switcher. Each trip has its own expenses and per-category
   budget; a device always keeps at least one trip.
-- **Annual spending** — calendar-year paid/planned USD totals across all trips, including archived trips; by trip, category and month; trip list sorts by expenditure, name or latest expense date. Active-trip budgets remain available separately.
+- **Annual spending** — calendar-year actual/planned USD totals across all trips, including archived trips; by trip, category and month; trip list sorts by expenditure, name or latest expense date. Active-trip budgets remain available separately. Consistent destination names (e.g. UK – Nov 2026) help group trips when sorted by name.
 - **Trip archiving & rollup** — archive a finished trip to hide it from the
   everyday switcher list (still reachable via "Show archived," never
-  deleted) and from the **Rollup** tab, which shows one tile per active trip
+  deleted) and from the **Active budgets** mode of Rollup, which shows one tile per active trip
   (Budget/Actual/Planned/Remaining) plus a grand total across all of them.
 - **Attachment backup** — full ZIP backup and confirmed restore, including photos and PDFs; legacy JSON still supported.
 - **Full backup/restore** — a versioned, round-trippable JSON snapshot of
@@ -153,9 +153,9 @@ MVP (this scaffold) is Phase 1 in [`SPEC.md`](./SPEC.md). Phases 2–5 are done:
   header trip switcher; per-trip budgets and exports.
 - **Phase 4 — data safety:** full JSON backup/restore (versioned,
   round-trippable, distinct from the CSV/`.xlsx` exports) with a dismissible
-  backup nudge. Receipt photos (the phase's other item) is not started.
+  backup nudge. Receipt attachments and full ZIP backup/restore are implemented.
 - **Phase 5 — trip archiving & rollup:** archive/unarchive a trip without
   deleting its data; a Rollup tab summarizing all active trips'
   budget/actual/planned/remaining.
 
-Don't pull receipt photos forward without being asked.
+Annual spending is the default Rollup mode; Active budgets remains separately available.
