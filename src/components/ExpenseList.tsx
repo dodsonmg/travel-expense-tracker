@@ -19,8 +19,8 @@ export function ExpenseList({ expenses, onUpdate, onDelete, onAttachPhoto, onRem
   const [plannedOnly, setPlannedOnly] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
 
-  const [viewing, setViewing] = useState<string | null>(null);
-  useEffect(() => () => { if (viewing) URL.revokeObjectURL(viewing); }, [viewing]);
+  const [viewing, setViewing] = useState<{ url: string; type: string } | null>(null);
+  useEffect(() => () => { if (viewing) URL.revokeObjectURL(viewing.url); }, [viewing]);
   const sorted = useMemo(
     () =>
       [...expenses]
@@ -106,13 +106,13 @@ export function ExpenseList({ expenses, onUpdate, onDelete, onAttachPhoto, onRem
                     </span>
                   </div>
                 </div>
-                {e.photoIds?.[0] && onLoadPhoto && <button type="button" className="btn btn--small" onClick={async () => { const blob = await onLoadPhoto(e.photoIds![0]); if (blob) setViewing(URL.createObjectURL(blob)); }}>View receipt</button>}
+                {e.photoIds?.[0] && onLoadPhoto && <button type="button" className="btn btn--small" onClick={async () => { const blob = await onLoadPhoto(e.photoIds![0]); if (blob) setViewing({ url: URL.createObjectURL(blob), type: blob.type }); }}>View receipt</button>}
               </li>
             ),
           )}
         </ul>
       )}
-      {viewing && <PhotoLightbox url={viewing} onClose={() => setViewing(null)} />}
+      {viewing && <PhotoLightbox url={viewing.url} type={viewing.type} onClose={() => setViewing(null)} />}
     </div>
   );
 }
@@ -136,7 +136,7 @@ function EditRow({ expense, onSave, onCancel, onDelete, onAttachPhoto, onRemoveP
   const [planned, setPlanned] = useState(isPlanned(expense));
 
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null | undefined>(undefined);
-  const [existing, setExisting] = useState<string | null>(null);
+  const [existing, setExisting] = useState<{ url: string; type: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const photoId = expense.photoIds?.[0];
@@ -144,7 +144,7 @@ function EditRow({ expense, onSave, onCancel, onDelete, onAttachPhoto, onRemoveP
     let alive = true;
     let url: string | null = null;
     if (photoId && onLoadPhoto) void onLoadPhoto(photoId).then((blob) => {
-      if (alive && blob) { url = URL.createObjectURL(blob); setExisting(url); }
+      if (alive && blob) { url = URL.createObjectURL(blob); setExisting({ url, type: blob.type }); }
     });
     return () => { alive = false; if (url) URL.revokeObjectURL(url); };
   }, [photoId, onLoadPhoto]);
@@ -205,7 +205,7 @@ function EditRow({ expense, onSave, onCancel, onDelete, onAttachPhoto, onRemoveP
         />
         <span>Reserved / not yet paid (planned)</span>
       </label>
-      {onAttachPhoto && <PhotoField idPrefix="edit" previewUrl={photo === undefined ? existing : photo?.url ?? null} onSelect={(blob) => setPhoto({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setPhoto(null)} />}
+      {onAttachPhoto && <PhotoField idPrefix="edit" preview={photo === undefined ? existing : photo ? { url: photo.url, type: photo.blob.type } : null} onSelect={(blob) => setPhoto({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setPhoto(null)} />}
       {error && <p role="alert">{error}</p>}
       <div className="form__actions">
         <button

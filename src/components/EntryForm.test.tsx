@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EntryForm } from './EntryForm';
 
-vi.mock('../lib/photo', () => ({ compressImage: async (blob: Blob) => blob }));
+vi.mock('../lib/photo', () => ({ prepareAttachment: async (blob: Blob) => blob, isImageAttachment: (type: string) => type.startsWith('image/'), ATTACHMENT_ACCEPT: 'image/*,application/pdf', AttachmentTooLargeError: Error }));
 
 describe('EntryForm', () => {
   it('cannot save until a GBP or USD amount is entered', async () => {

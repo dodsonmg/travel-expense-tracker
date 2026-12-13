@@ -129,7 +129,7 @@ export function EntryForm({ onAdd, onDone, onAttachPhoto }: Props) {
         <span>Reserved / not yet paid (planned)</span>
       </label>
 
-      {onAttachPhoto && <PhotoField idPrefix="entry" previewUrl={photo?.url ?? null} onSelect={(blob) => setPhoto({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setPhoto(null)} />}
+      {onAttachPhoto && <PhotoField idPrefix="entry" preview={photo ? { url: photo.url, type: photo.blob.type } : null} onSelect={(blob) => setPhoto({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setPhoto(null)} />}
       {error && <p role="alert">{error}</p>}
       <div className="form__actions">
         <button type="submit" className="btn btn--primary" disabled={!canSave || saving}>
