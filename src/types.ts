@@ -48,6 +48,8 @@ export interface Expense {
   // with an estimated amount. Undefined means 'actual' — pre-Phase-2 stored
   // expenses have no field at all.
   status?: ExpenseStatus;
+  // Optional receipt blob IDs; old records need no migration.
+  photoIds?: string[];
 }
 
 // An expense with a GBP amount but no USD amount is "USD pending": the

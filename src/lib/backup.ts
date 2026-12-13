@@ -16,6 +16,12 @@ export interface BackupFileV1 {
   expenses: Record<string, Expense[]>; // keyed by Trip.id
 }
 
+function withoutPhotos(expense: Expense): Expense {
+  const copy = { ...expense };
+  delete copy.photoIds;
+  return copy;
+}
+
 export function buildBackupFile(
   trips: Trip[],
   expensesByTripId: Record<string, Expense[]>,
@@ -27,7 +33,7 @@ export function buildBackupFile(
     exportedAt: new Date().toISOString(),
     activeTripId,
     trips,
-    expenses: expensesByTripId,
+    expenses: Object.fromEntries(Object.entries(expensesByTripId).map(([id, rows]) => [id, rows.map(withoutPhotos)])),
   };
 }
 
@@ -73,7 +79,7 @@ export function validateBackupFile(raw: unknown): BackupFileV1 {
   const expenses: Record<string, Expense[]> = {};
   for (const t of trips) {
     const forTrip = rawExpenses[t.id];
-    expenses[t.id] = Array.isArray(forTrip) ? (forTrip as Expense[]) : [];
+    expenses[t.id] = Array.isArray(forTrip) ? (forTrip as Expense[]).map(withoutPhotos) : [];
   }
 
   const activeTripId =

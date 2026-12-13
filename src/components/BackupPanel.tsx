@@ -90,7 +90,7 @@ export function BackupPanel({ trips, activeTripId, lastBackup, onBackedUp }: Pro
   return (
     <div className="card stack">
       <p className="muted small">
-        A full backup of every trip and expense, for safekeeping or a new
+        A backup of every trip and expense (excluding receipt attachments), for safekeeping or a new
         device — restores exactly. The exports above are for reading or
         sharing, not restoring.
       </p>

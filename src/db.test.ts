@@ -5,6 +5,9 @@ import {
   ensureInitialized,
   loadActiveTripId,
   loadExpenses,
+  loadPhoto,
+  savePhoto,
+  deletePhoto,
   loadLastBackup,
   loadTrips,
   saveActiveTripId,
@@ -147,5 +150,26 @@ describe('last backup tracking', () => {
 
   it('returns null when never backed up', async () => {
     expect(await loadLastBackup()).toBeNull();
+  });
+});
+
+describe('receipt storage', () => {
+  it('round-trips bytes independently of other trips', async () => {
+    const blob = new Blob(['receipt'], { type: 'image/jpeg' });
+    await savePhoto('a', 'p', blob);
+    expect(await loadPhoto('b', 'p')).toBeNull();
+    const saved = await loadPhoto('a', 'p');
+    expect(saved?.type).toBe('image/jpeg');
+    expect(await saved?.text()).toBe('receipt');
+    await deletePhoto('a', 'p');
+    expect(await loadPhoto('a', 'p')).toBeNull();
+  });
+
+  it('sweeps only deleted trip receipt blobs', async () => {
+    await savePhoto('a', 'p', new Blob(['a']));
+    await savePhoto('b', 'p', new Blob(['b']));
+    await deleteTripStorage('a');
+    expect(await loadPhoto('a', 'p')).toBeNull();
+    expect(await loadPhoto('b', 'p')).not.toBeNull();
   });
 });
